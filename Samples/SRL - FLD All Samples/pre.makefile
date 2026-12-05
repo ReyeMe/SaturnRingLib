@@ -44,7 +44,7 @@ pre_build:
 		[ "$$name" = "$(FLD_ALL_SELF)" ] && continue; \
 		id=$$((id + 1)); sid=$$(printf 'S%02d' $$id); \
 		echo "****** $$sid: $$name ******"; \
-		$(MAKE) -C "$$dir" SRL_INSTALL_ROOT="$(SRL_INSTALL_ROOT)" all || exit 1; \
+		$(MAKE) -j1 -C "$$dir" SRL_INSTALL_ROOT="$(SRL_INSTALL_ROOT)" all || exit 1; \
 		mkdir -p ./cd/data/$$sid; \
 		cp -r "$$dir/cd/data/." ./cd/data/$$sid/; \
 		first=$$track; n=0; \

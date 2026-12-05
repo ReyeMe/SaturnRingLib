@@ -10,7 +10,7 @@ FLD_GAME_SRL_ROOT = $(if $(filter /%,$(SRL_INSTALL_ROOT)),$(SRL_INSTALL_ROOT),..
 pre_build:
 	$(info ****** Building the FLD games ******)
 	@for n in 1 2; do \
-		$(MAKE) -C games/game SRL_INSTALL_ROOT=$(FLD_GAME_SRL_ROOT) SRL_CUSTOM_CCFLAGS=-DGAME_NUMBER=$$n clean-preserve-audio convert_binary || exit 1; \
+		$(MAKE) -j1 -C games/game SRL_INSTALL_ROOT=$(FLD_GAME_SRL_ROOT) SRL_CUSTOM_CCFLAGS=-DGAME_NUMBER=$$n clean-preserve-audio convert_binary || exit 1; \
 		mkdir -p ./cd/data/GAME$$n; \
 		cp games/game/cd/data/0.bin ./cd/data/GAME$$n/0.BIN; \
 		cp $(SGLDIR)/DRV/. -r ./cd/data/GAME$$n/; \
