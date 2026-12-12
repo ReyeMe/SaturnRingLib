@@ -33,3 +33,6 @@ SOURCES += $(patsubst ./%,%,$(shell find src/ -name '*.cxx'))
 # Include shared makefile
 SDK_ROOT = $(SRL_INSTALL_ROOT)/saturnringlib
 include $(SDK_ROOT)/shared.mk
+
+# pre/post build steps must not run alongside the main build (MAKEFLAGS=-j breaks them)
+.NOTPARALLEL:
