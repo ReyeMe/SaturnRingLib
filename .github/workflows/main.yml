@@ -43,6 +43,8 @@ jobs:
           ./tools/scripts/getiso2raw.sh v0.2.2
       - name: Build
         run: |
+          # The image points SRL_INSTALL_ROOT at an empty /opt/saturn/SaturnRingLib; build against this checkout.
+          export SRL_INSTALL_ROOT=$GITHUB_WORKSPACE
           cd $GITHUB_WORKSPACE/Tests
           make ${{ matrix.campaign }}
       - name: Install Mednafen
