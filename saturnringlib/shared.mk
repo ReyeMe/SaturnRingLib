@@ -233,7 +233,7 @@ ifneq ("$(wildcard ./post.makefile)","")
 else
 post_build:
 	$(info ****** No post build steps ******)
-endifW
+endif
 
 # Compilation tasks
 %.o : %.c
