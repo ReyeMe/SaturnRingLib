@@ -110,11 +110,11 @@ namespace SRL
         friend class TimerTest;
         /// @endcond
 #ifdef SRL_MODE_PAL
-        static constexpr float Base26MhzCPUFrequency = 26874100;  ///< PAL 26MHz base frequency
-        static constexpr float Base28MhzCPUFrequency = 28636360;  ///< PAL 28MHz base frequency
+        static constexpr float Base26MhzCPUFrequency = 26687500;  ///< PAL 26MHz base frequency
+        static constexpr float Base28MhzCPUFrequency = 28437500;  ///< PAL 28MHz base frequency
 #else
-        static constexpr float Base26MhzCPUFrequency = 26687500;  ///< NTSC 26.6875 MHz actual
-        static constexpr float Base28MhzCPUFrequency = 28437500;  ///< NTSC 28.4375 MHz actual
+        static constexpr float Base26MhzCPUFrequency = 26874100;  ///< NTSC 26.8741 MHz actual
+        static constexpr float Base28MhzCPUFrequency = 28636360;  ///< NTSC 28.63636 MHz actual
 #endif
 
         /** @brief Divider configuration for DVU 64/32 division.

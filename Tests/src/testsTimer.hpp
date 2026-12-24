@@ -6,10 +6,10 @@
 // Tests validate both the 48-bit Tickstamp arithmetic and DVU-accelerated conversions.
 //
 // @note Frequency values used in tests match actual Saturn hardware:
-//   - NTSC 26MHz: 26.6875 MHz (Base26MhzCPUFrequency / 128)
-//   - NTSC 28MHz: 28.4375 MHz (Base28MhzCPUFrequency / 128)
-//   - PAL 26MHz:  26.8741 MHz
-//   - PAL 28MHz:  28.63636 MHz
+//   - NTSC 26MHz: 26.8741 MHz (Base26MhzCPUFrequency / 128)
+//   - NTSC 28MHz: 28.63636 MHz (Base28MhzCPUFrequency / 128)
+//   - PAL 26MHz:  26.6875 MHz
+//   - PAL 28MHz:  28.4375 MHz
 //
 // @par Float Template Parameters
 // The FromSeconds, FromMilliseconds, and FromMinutes functions accept float template
@@ -882,6 +882,26 @@ MU_TEST(timer_diagnostic_overflow)
 }
 
 // Test suite definition - Updated for current API with hybrid builders
+
+MU_TEST(timer_frame_rate_matches_clock)
+{
+    // Regression test for #155: 60 frames take about one second on NTSC
+    // (about 1200 ms on PAL). With the NTSC/PAL clock speeds swapped,
+    // 60 NTSC frames measure about 1010 ms instead.
+    SRL::Core::Synchronize();
+    const SRL::Timer::Tickstamp start = SRL::Timer::Capture();
+    for (int frame = 0; frame < 60; frame++)
+    {
+        SRL::Core::Synchronize();
+    }
+    const uint32_t elapsed = (SRL::Timer::Capture() - start).ToMilliseconds();
+#ifdef SRL_MODE_PAL
+    mu_assert(elapsed >= 1194 && elapsed <= 1206, "60 PAL frames should take about 1200 ms");
+#else
+    mu_assert(elapsed >= 1000 && elapsed <= 1006, "60 NTSC frames should take about 1003 ms");
+#endif
+}
+
 MU_TEST_SUITE(test_timer_suite)
 {
     MU_SUITE_CONFIGURE_WITH_HEADER(&timer_test_setup, &timer_test_teardown, &timer_test_output_header);
@@ -921,6 +941,7 @@ MU_TEST_SUITE(test_timer_suite)
     // Timer hardware tests
     MU_RUN_TEST(timer_update_and_delta_variables);
     MU_RUN_TEST(timer_hardware_integration);
+    MU_RUN_TEST(timer_frame_rate_matches_clock);
     MU_RUN_TEST(timer_initialization);
     MU_RUN_TEST(timer_current_tickstamp_accessor);
     MU_RUN_TEST(timer_delta_minutes);
