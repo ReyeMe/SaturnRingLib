@@ -72,6 +72,7 @@ SET "PATH=%OLD_PATH%"
 exit /b 1
 
 :debug
+echo %COMPILER_DIR%
 powershell write-host -back Yellow -fore Black Building debug...
 make all DEBUG=1 %MAKE_ARGS%
 GOTO end
