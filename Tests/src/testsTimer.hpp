@@ -889,12 +889,12 @@ MU_TEST(timer_frame_rate_matches_clock)
     // (about 1200 ms on PAL). With the NTSC/PAL clock speeds swapped,
     // 60 NTSC frames measure about 1010 ms instead.
     SRL::Core::Synchronize();
-    const SRL::Timer::Tickstamp start = SRL::Timer::Capture();
+    const SRL::Tickstamp start = SRL::Timer::Capture();
     for (int frame = 0; frame < 60; frame++)
     {
         SRL::Core::Synchronize();
     }
-    const uint32_t elapsed = (SRL::Timer::Capture() - start).ToMilliseconds();
+    const uint32_t elapsed = (SRL::Timer::Capture() - start).ToMilliseconds().RawValue();
 #ifdef SRL_MODE_PAL
     mu_assert(elapsed >= 1194 && elapsed <= 1206, "60 PAL frames should take about 1200 ms");
 #else

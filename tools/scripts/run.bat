@@ -5,6 +5,13 @@ if not exist ./BuildDrop/*.cue (
     GOTO end
 )
 
+SET "BASE_DIR=../../emulators"
+if NOT "%2" == "" (
+    IF NOT "%~2" == "" (
+		SET "BASE_DIR=%~2"
+    )
+)
+:selector
 rem Emulator selection, empty is mednafen
 IF "%1" == "" GOTO mednafen
 IF "%1" == "mednafen" GOTO mednafen
@@ -23,7 +30,7 @@ where /q kronos.exe
 
 IF ERRORLEVEL 1 (
     echo Using project Kronos installation!
-    SET KRONOS=../../emulators/kronos/kronos.exe
+    SET "KRONOS=%BASE_DIR%/kronos/kronos.exe"
 ) else (
     echo Using system's Kronos installation!
     SET KRONOS=kronos.exe
@@ -43,7 +50,7 @@ where /q yabause.exe
 
 IF ERRORLEVEL 1 (
     echo Using project yabause installation!
-    SET YABAUSE=../../emulators/yabause/yabause.exe
+    SET "YABAUSE=%BASE_DIR%/yabause/yabause.exe"
 ) else (
     echo Using system's yabause installation!
     SET YABAUSE=yabause.exe
@@ -63,7 +70,7 @@ where /q mednafen.exe
 
 IF ERRORLEVEL 1 (
     echo Using project mednafen installation!
-    SET MEDNAFEN=../../emulators/mednafen/mednafen.exe
+    SET "MEDNAFEN=%BASE_DIR%/mednafen/mednafen.exe"
 ) else (
     echo Using system's mednafen installation!
     SET MEDNAFEN=mednafen.exe
@@ -83,7 +90,7 @@ where /q ymir-sdl3.exe
 
 IF ERRORLEVEL 1 (
     echo Using project Ymir installation!
-    SET YMIR=../../emulators/ymir/ymir-sdl3.exe
+    SET "YMIR=%BASE_DIR%/ymir/ymir-sdl3.exe"
 ) else (
     echo Using system's Ymir installation!
     SET YMIR=ymir-sdl3.exe
@@ -103,7 +110,7 @@ where /q ftx.exe
 
 IF ERRORLEVEL 1 (
     echo Using project ftx installation!
-    SET FTX=../../tools/bin/win/ftx/ftx.exe
+    SET "FTX=%BASE_DIR%/../tools/bin/win/ftx/ftx.exe"
 ) else (
     echo Using system's ftx installation!
     SET FTX=ftx.exe
@@ -114,6 +121,7 @@ if not exist cd/data/0.bin (
     GOTO end
 )
 
+echo "%FTX%"
 echo Starting FTX with %%F
 echo Make sure to reset your USB port before running this script
 start %FTX% -x ./cd/data/0.bin 0x06004000

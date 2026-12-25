@@ -262,9 +262,20 @@ exit
 
 :(){
   @echo off
-  ..\tools\bin\win\ftx\ftx -x .\cd\data\0.bin 0x06004000 
-  ..\tools\bin\win\ftx\ftx -c
+  SET "TARGET=%1"
+  IF "%TARGET%"=="" SET "TARGET=USBGamers"
+  
+  IF NOT "%1"=="USBGamers" (
+    GOTO winother
   )
+    
+  :wingamers
+  "..\tools\bin\win\ftx\ftx" -x .\cd\data\0.bin 0x06004000 
+  "..\tools\bin\win\ftx\ftx" -c
   GOTO end
-
+  
+  :winother
+  "..\tools\scripts\run.bat" %TARGET% "..\emulators"
+  GOTO end
+  
   :end
