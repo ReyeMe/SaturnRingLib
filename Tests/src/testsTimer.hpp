@@ -179,6 +179,23 @@ MU_TEST(timer_tickstamp_to_milliseconds)
         "Milliseconds should be approximately 1000x seconds (±10%)");
 }
 
+/** @brief Test that ToMilliseconds is accurate in both clock modes
+ *
+ * Verifies:
+ * - 10 seconds convert to 10000 ms (±1 ms); a divisor truncated to whole ticks per ms is 7 to 46 ms off
+ */
+MU_TEST(timer_tickstamp_to_milliseconds_accuracy)
+{
+    SRL::TimerTest::OverrideDivider(true);
+    const Fxp ms26 = SRL::Tickstamp::FromSeconds<10.0f>().ToMilliseconds();
+
+    SRL::TimerTest::OverrideDivider(false);
+    const Fxp ms28 = SRL::Tickstamp::FromSeconds<10.0f>().ToMilliseconds();
+
+    mu_assert(ms26 >= Fxp(9999) && ms26 <= Fxp(10001), "10 s @ 26MHz should be 10000 ms");
+    mu_assert(ms28 >= Fxp(9999) && ms28 <= Fxp(10001), "10 s @ 28MHz should be 10000 ms");
+}
+
 /** @brief Test elapsed time calculation workflow
  *
  * Verifies:
@@ -931,6 +948,7 @@ MU_TEST_SUITE(test_timer_suite)
     // Conversion tests
     MU_RUN_TEST(timer_tickstamp_to_seconds);
     MU_RUN_TEST(timer_tickstamp_to_milliseconds);
+    MU_RUN_TEST(timer_tickstamp_to_milliseconds_accuracy);
     MU_RUN_TEST(timer_tickstamp_to_minutes);
     MU_RUN_TEST(timer_tickstamp_to_clock);
     MU_RUN_TEST(timer_elapsed_time_conversion);

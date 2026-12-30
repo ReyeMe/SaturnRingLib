@@ -131,21 +131,21 @@ namespace SRL
         struct DividerConfig
         {
             const uint32_t SecondsDivider;       ///< For ToSeconds(): frequency / 128
-            const uint32_t MillisecondsDivider;  ///< For ToMilliseconds(): frequency / 128 / 1000
+            const uint32_t MillisecondsDivider;  ///< For ToMilliseconds(): frequency / 128 / 1000, scaled by 256 to keep its fraction
             const uint32_t MinutesDivider;       ///< For ToMinutes(): frequency / 128 * 60
         };
 
         /** @brief 26MHz divider configuration (NTSC: 26.6875 MHz, PAL: 26.8741 MHz) */
         static inline constexpr DividerConfig DividerConfig26Mhz = {
             .SecondsDivider = static_cast<uint32_t>(Base26MhzCPUFrequency / 128),
-            .MillisecondsDivider = static_cast<uint32_t>(Base26MhzCPUFrequency / 128 / 1000),
+            .MillisecondsDivider = static_cast<uint32_t>(Base26MhzCPUFrequency / 128 / 1000 * 256),
             .MinutesDivider = static_cast<uint32_t>(Base26MhzCPUFrequency / 128 * 60)
         };
 
         /** @brief 28MHz divider configuration (NTSC: 28.4375 MHz, PAL: 28.63636 MHz) */
         static inline constexpr DividerConfig DividerConfig28Mhz = {
             .SecondsDivider = static_cast<uint32_t>(Base28MhzCPUFrequency / 128),
-            .MillisecondsDivider = static_cast<uint32_t>(Base28MhzCPUFrequency / 128 / 1000),
+            .MillisecondsDivider = static_cast<uint32_t>(Base28MhzCPUFrequency / 128 / 1000 * 256),
             .MinutesDivider = static_cast<uint32_t>(Base28MhzCPUFrequency / 128 * 60)
         };
 
@@ -187,7 +187,7 @@ namespace SRL
          *  @details Returns the divisor value used for converting ticks to milliseconds.
          *  The divisor depends on the current system clock mode (26MHz or 28MHz).
          *  Primarily useful for debugging or validation of timing calculations.
-         *  @return The milliseconds divisor value (frequency / 128 / 1000).
+         *  @return The milliseconds divisor value (frequency / 128 / 1000 * 256).
          */
         static uint32_t GetMillisecondsDivider() { return dividerConfig->MillisecondsDivider; }
 
@@ -467,7 +467,7 @@ namespace SRL
 
         /** @brief Converts ticks to milliseconds using DVU hardware acceleration.
          *  @return Time in milliseconds as fixed-point number (Fxp 16.16 format).
-         *  @details Uses SH-2 DVU for 64-bit division: (ticks << 16) / (frequency / 1000).
+         *  @details Uses SH-2 DVU for 64-bit division: (ticks << 24) / (frequency / 128 / 1000 * 256).
          *  Provides millisecond resolution but with reduced maximum range.
          *
          *  @par Range:
@@ -497,7 +497,8 @@ namespace SRL
          */
         Math::Types::Fxp ToMilliseconds() const noexcept
         {
-            return Math::Types::Fxp::BuildRaw(Division64By32(dividerConfig->MillisecondsDivider, High, Low));
+            // The divisor is scaled by 256, so scale the 64-bit dividend to match
+            return Math::Types::Fxp::BuildRaw(Division64By32(dividerConfig->MillisecondsDivider, (High << 8) | (Low >> 24), Low << 8));
         }
 
         /** @brief Converts ticks to seconds using DVU hardware acceleration.
